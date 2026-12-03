@@ -41,35 +41,36 @@ Django 3.1.4, Python 3.8, SQLite, Bootstrap, JavaScript, `qrcode`, `django-stora
 
 ## Quickstart
 
-Configuration is read from environment variables (see `.env.example`): `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `EMAIL_HOST_USER`, `GMAIL_PASSWORD`, and the `AWS_*` values if you use S3.
+Verified on Python 3.11 with Django 4.2 (a fresh virtualenv).
 
 ```bash
-cd "Hackathon/Accounts/Vote Abhi"
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py runserver
+python manage.py test        # 5 tests
+python manage.py runserver   # http://127.0.0.1:8000
 ```
 
-**Status: not verified.** The repository layout was scrambled when uploaded: the Django apps `accounts` and `contests` are spread over folders named `Migrations`, `Static`, `Contests` and `Templates`, and `settings.py` points at `votenow.urls`, which does not exist here. The project will not start until the tree is restored to the standard layout below. The commands above are the intended flow, not tested ones.
+With no SMTP credentials the confirmation e-mail (containing the code) prints in the server console. Configuration is read from environment variables, see `.env.example`: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `EMAIL_HOST_USER`, `GMAIL_PASSWORD` (enables real SMTP), and `AWS_STORAGE_BUCKET_NAME` plus keys (enables S3 media storage).
 
-Intended layout:
+Pages: `/` home, `/account/register/`, `/account/login/`, `/verify/` (upload a QR image), `/create_contest/` and `/join_contest/` (login required), `/admin/`.
+
+## Project structure
 
 ```
 manage.py
-votenow/            settings.py, urls.py, wsgi.py   (currently "Vote Abhi/")
-accounts/           models, views, forms, urls, templates/accounts, migrations/
-contests/           models, views, urls, templates/contests, migrations/
-static/             css, js
+votenow/        settings, urls, wsgi, asgi
+accounts/       CustomUser, e-mail confirmation, login, QR generation, migrations, templates
+contests/       Contest, Contestant, create/join/verify views, migrations, templates
+static/         css, js
 ```
 
 ## Results
 
-None. This is a hackathon prototype with no tests or measurements.
+No performance or accuracy measurements. Test suite: 5 Django tests pass (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard).
 
 ## Roadmap
 
-- Restore the standard Django layout and add real migrations.
-- Make votes anonymous and one-per-voter with an auditable tally (the current model stores contests and contestants only).
+- Cast-vote flow: there is no Vote model or view (the `/verify/` page only decodes the QR and prints the e-mail), so voting itself is not implemented. Add a Vote model, one vote per voter per contest, and a tally page.
 - Add tests, CI, and a free-tier demo deployment.
 - Add a LICENSE.
 

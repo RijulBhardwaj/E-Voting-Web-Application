@@ -5,7 +5,7 @@ from accounts.models import CustomUser
 
 from .utils import generate_code
 
-from datetime import datetime
+from django.utils import timezone
 
 # Create your models here.
 class Contest(models.Model):
@@ -13,7 +13,7 @@ class Contest(models.Model):
     description = models.TextField()
     organizer = models.ForeignKey(CustomUser, models.CASCADE)
     max_contestants = models.PositiveIntegerField()
-    date = models.DateTimeField(default=datetime.now())
+    date = models.DateTimeField(default=timezone.now)
     contest_code = models.CharField(
         _("contest code"), max_length=12, default=generate_code
     )

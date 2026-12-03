@@ -75,7 +75,7 @@ def confirm(request, id):
             user = CustomUser.objects.filter(confirmation_code=code, id=id).first()
             if user is None:
                 messages.error(request, 'Confirmation code is invalid')
-                context = {'form':form}
+                context = {'form':form, 'id':id}
                 return render(request, 'accounts/confirm.html', context)
             elif user.is_confirmed or user.is_active:
                 messages.info(request, 'Account already confirmed')

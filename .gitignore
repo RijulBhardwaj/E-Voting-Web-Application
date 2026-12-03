@@ -1,8 +1,7 @@
 __pycache__/
-__Pycahce__/
 *.pyc
 *.sqlite3
-db
+media/
 env/
 .venv/
 .env
