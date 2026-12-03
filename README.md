@@ -1,4 +1,92 @@
-# Mein-Fuhrer
+<div align="center">
+
+<img src="assets/logo.svg" alt="logo" width="120" height="120">
+
+# VoteAbhi: QR-Code E-Voting Web App
+
+**Create a contest, share a QR code, let people vote from any device. Built with Django for the CodeINovact Hackathon.**
+
+![Django](https://img.shields.io/badge/Django-3.1-092E20?logo=django&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.8-3776AB?logo=python&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-UI-7952B3?logo=bootstrap&logoColor=white)
+![Status](https://img.shields.io/badge/status-hackathon%20prototype-orange)
+
+<p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
+
+<img src="assets/banner.svg" alt="E-Voting Web Application: register with email confirmation, create a contest, per-user QR code, join and verify. Five Django tests pass; vote casting is not implemented." width="900">
+
+</div>
+
+## Features
+
+- Email-confirmed registration with a custom user model (`accounts.CustomUser`) and a per-user QR code.
+- Create a contest, join a contest, verify a voter via QR code (`contests` app).
+- Bootstrap templates for login, register, confirm, contest and verify pages.
+- Optional S3 media storage through `django-storages`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  V[Voter browser] --> D[Django views]
+  D --> A[accounts: register, email confirm, login]
+  D --> C[contests: create, join, verify]
+  A --> Q[qrcode: per-user QR image]
+  A --> M[SMTP confirmation email]
+  C --> DB[(SQLite)]
+  Q --> S[(Media: local or S3)]
+```
+
+## Tech stack
+
+Django 3.1.4, Python 3.8, SQLite, Bootstrap, JavaScript, `qrcode`, `django-storages` + `boto3`, Pillow, OpenCV (QR decode).
+
+## Quickstart
+
+Verified on Python 3.11 with Django 4.2 (a fresh virtualenv).
+
+```bash
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py test        # 5 tests
+python manage.py runserver   # http://127.0.0.1:8000
+```
+
+With no SMTP credentials the confirmation e-mail (containing the code) prints in the server console. Configuration is read from environment variables, see `.env.example`: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `EMAIL_HOST_USER`, `GMAIL_PASSWORD` (enables real SMTP), and `AWS_STORAGE_BUCKET_NAME` plus keys (enables S3 media storage).
+
+Pages: `/` home, `/account/register/`, `/account/login/`, `/verify/` (upload a QR image), `/create_contest/` and `/join_contest/` (login required), `/admin/`.
+
+## Project structure
+
+```
+manage.py
+votenow/        settings, urls, wsgi, asgi
+accounts/       CustomUser, e-mail confirmation, login, QR generation, migrations, templates
+contests/       Contest, Contestant, create/join/verify views, migrations, templates
+static/         css, js
+```
+
+## Results
+
+No performance or accuracy measurements. Test suite: 5 Django tests pass (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard).
+
+## Roadmap
+
+- Cast-vote flow: there is no Vote model or view (the `/verify/` page only decodes the QR and prints the e-mail), so voting itself is not implemented. Add a Vote model, one vote per voter per contest, and a tally page.
+- Add tests, CI, and a free-tier demo deployment.
+- Add a LICENSE.
+
+## Security note
+
+Earlier commits contained a Django SECRET_KEY, a Gmail address and AWS access keys in `settings.py`, plus committed SQLite databases with user rows. Settings now read from the environment and the databases are untracked, but the old values remain in git history: **rotate the AWS keys and the secret key**.
+
+## Team
+
+Rijul Bhardwaj (backend, security) and Aditti Gupta (frontend, UX).
+
+---
+
+<details><summary>Original project write-up</summary>
 
 VoteAbhi: QR Code-Powered E-Voting Web App
 
@@ -60,3 +148,6 @@ python manage.py makemigrations
 python manage.py migrate
 Running the server
 python manage.py runserver
+
+
+</details>
