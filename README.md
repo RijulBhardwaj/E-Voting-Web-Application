@@ -1,21 +1,49 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="logo" width="120" height="120">
+<table>
+<tr>
+<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Cartoon ballot box with a ballot paper in the slot and a QR code badge on its front."></td>
+<td>
+<h1>VoteAbhi: QR-Code E-Voting Web App</h1>
+<b>Create a contest, share a QR code, let people vote from any device.</b><br>
+<b>Built with Django for the CodeINovact Hackathon.</b>
+</td>
+</tr>
+</table>
 
-# VoteAbhi: QR-Code E-Voting Web App
+<p align="center">
+<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
+<a href="#results"><img src="https://img.shields.io/badge/TESTS-5_PASSING-16A34A?style=for-the-badge&labelColor=0D1117" alt="TESTS: 5 PASSING"></a>
+<img src="https://img.shields.io/badge/PYTHON-3.11_VERIFIED-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.11 VERIFIED">
+<img src="https://img.shields.io/badge/STATUS-HACKATHON_PROTOTYPE-F97316?style=for-the-badge&labelColor=0D1117" alt="STATUS: HACKATHON PROTOTYPE">
+<img src="https://img.shields.io/badge/STACK-DJANGO_%2B_QR-092E20?style=for-the-badge&labelColor=0D1117" alt="STACK: DJANGO + QR">
+</p>
+<p align="center">
+<img src="https://img.shields.io/badge/Django-092E20?style=flat&logo=django&logoColor=white" alt="Django">
+<img src="https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white" alt="SQLite">
+<img src="https://img.shields.io/badge/Bootstrap-7952B3?style=flat&logo=bootstrap&logoColor=white" alt="Bootstrap">
+<img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=flat&logo=opencv&logoColor=white" alt="OpenCV">
+<img src="https://img.shields.io/badge/boto3-FF9900?style=flat" alt="boto3">
+</p>
+<!-- LIVE_DEMO -->
 
-**Create a contest, share a QR code, let people vote from any device. Built with Django for the CodeINovact Hackathon.**
+<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+manage.py+test;python+manage.py+runserver" alt="Animated terminal line typing: python manage.py test ; python manage.py runserver">
 
-![Django](https://img.shields.io/badge/Django-3.1-092E20?logo=django&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.8-3776AB?logo=python&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-UI-7952B3?logo=bootstrap&logoColor=white)
-![Status](https://img.shields.io/badge/status-hackathon%20prototype-orange)
+<img src="assets/story.svg" width="100%" alt="Comic strip: a ballot box worries about slow paper ballots, builds Django sign-up, QR codes and contests, and ends with five passing Django tests.">
 
 <p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
 
 <img src="assets/banner.svg" alt="E-Voting Web Application: register with email confirmation, create a contest, per-user QR code, join and verify. Five Django tests pass; vote casting is not implemented." width="900">
 
 </div>
+
+## 📰 News
+
+- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
+- **2026-12-03**: README, env-based settings and 5 passing tests; caches and databases untracked (PR #1).
+- **2023-08-26**: Hackathon code uploaded.
+
 
 ## Features
 
