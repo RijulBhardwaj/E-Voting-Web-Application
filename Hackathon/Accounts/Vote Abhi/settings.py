@@ -7,12 +7,12 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'l)q=sqwhod2v8%1!itk%t6==q6i54(^+7f#e0nm7s8*2zd@h0!'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'insecure-dev-only-change-me')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
 
 
 # Application definition
@@ -113,7 +113,7 @@ STATIC_URL = '/static/'
 
 
 EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_HOST_USER='newtonjohn043@gmail.com'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD=os.environ.get('GMAIL_PASSWORD')
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True   
@@ -122,9 +122,9 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
  
 
 
-AWS_ACCESS_KEY_ID = 'AKIAQDBPNWDHSVTJMNPB'
-AWS_SECRET_ACCESS_KEY =  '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'
-AWS_STORAGE_BUCKET_NAME = 'ojaa-portal'
+AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME')
 AWS_S3_FILE_OVERWRITE = False
 AWS_DEFAULT_ACL = None
 AWS_S3_SECURE_URLS = False

@@ -1,4 +1,89 @@
-# Mein-Fuhrer
+<div align="center">
+
+<img src="assets/logo.svg" alt="logo" width="120" height="120">
+
+# VoteAbhi: QR-Code E-Voting Web App
+
+**Create a contest, share a QR code, let people vote from any device. Built with Django for the CodeINovact Hackathon.**
+
+![Django](https://img.shields.io/badge/Django-3.1-092E20?logo=django&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.8-3776AB?logo=python&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-UI-7952B3?logo=bootstrap&logoColor=white)
+![Status](https://img.shields.io/badge/status-hackathon%20prototype-orange)
+
+<p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
+
+</div>
+
+## Features
+
+- Email-confirmed registration with a custom user model (`accounts.CustomUser`) and a per-user QR code.
+- Create a contest, join a contest, verify a voter via QR code (`contests` app).
+- Bootstrap templates for login, register, confirm, contest and verify pages.
+- Optional S3 media storage through `django-storages`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  V[Voter browser] --> D[Django views]
+  D --> A[accounts: register, email confirm, login]
+  D --> C[contests: create, join, verify]
+  A --> Q[qrcode: per-user QR image]
+  A --> M[SMTP confirmation email]
+  C --> DB[(SQLite)]
+  Q --> S[(Media: local or S3)]
+```
+
+## Tech stack
+
+Django 3.1.4, Python 3.8, SQLite, Bootstrap, JavaScript, `qrcode`, `django-storages` + `boto3`, Pillow, OpenCV (QR decode).
+
+## Quickstart
+
+Configuration is read from environment variables (see `.env.example`): `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `EMAIL_HOST_USER`, `GMAIL_PASSWORD`, and the `AWS_*` values if you use S3.
+
+```bash
+cd "Hackathon/Accounts/Vote Abhi"
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+**Status: not verified.** The repository layout was scrambled when uploaded: the Django apps `accounts` and `contests` are spread over folders named `Migrations`, `Static`, `Contests` and `Templates`, and `settings.py` points at `votenow.urls`, which does not exist here. The project will not start until the tree is restored to the standard layout below. The commands above are the intended flow, not tested ones.
+
+Intended layout:
+
+```
+manage.py
+votenow/            settings.py, urls.py, wsgi.py   (currently "Vote Abhi/")
+accounts/           models, views, forms, urls, templates/accounts, migrations/
+contests/           models, views, urls, templates/contests, migrations/
+static/             css, js
+```
+
+## Results
+
+None. This is a hackathon prototype with no tests or measurements.
+
+## Roadmap
+
+- Restore the standard Django layout and add real migrations.
+- Make votes anonymous and one-per-voter with an auditable tally (the current model stores contests and contestants only).
+- Add tests, CI, and a free-tier demo deployment.
+- Add a LICENSE.
+
+## Security note
+
+Earlier commits contained a Django SECRET_KEY, a Gmail address and AWS access keys in `settings.py`, plus committed SQLite databases with user rows. Settings now read from the environment and the databases are untracked, but the old values remain in git history: **rotate the AWS keys and the secret key**.
+
+## Team
+
+Rijul Bhardwaj (backend, security) and Aditti Gupta (frontend, UX).
+
+---
+
+<details><summary>Original project write-up</summary>
 
 VoteAbhi: QR Code-Powered E-Voting Web App
 
@@ -60,3 +145,6 @@ python manage.py makemigrations
 python manage.py migrate
 Running the server
 python manage.py runserver
+
+
+</details>
