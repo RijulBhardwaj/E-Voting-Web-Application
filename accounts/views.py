@@ -1,38 +1,37 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
-from django.contrib.sites.shortcuts import get_current_site
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect, render
 
+from .forms import ConfirmationForm, CustomAuthForm, UserRegistrationForm
 from .mail import send_confirm_mail
 from .models import *
-from .forms import CustomAuthForm, UserRegistrationForm, ConfirmationForm
 
 
 @login_required
 def dashboard(request, id):
     user = CustomUser.objects.filter(id=id).first()
     user_contests = user.contest_set.all()
-    
+
     if user == request.user:
         context = {'user': user, 'contests':user_contests}
         return render(request, 'accounts/index.html', context)
     return redirect('contest:home')
 
-    
+
 
 
 
 def register(request):
     if request.user.is_authenticated:
-        return redirect('account:dashboard', id=request.user.id)  
+        return redirect('account:dashboard', id=request.user.id)
 
     if request.method == 'POST':
         user_form = UserRegistrationForm(request.POST)
-       
+
 
         if user_form.is_valid():
-            
+
             user = CustomUser.objects.filter(email=user_form.cleaned_data['email'])
 
             if user:
@@ -65,13 +64,13 @@ def register(request):
         user_form = UserRegistrationForm()
         context = {'user_form':user_form}
         return render(request, 'accounts/register.html', context)
-    
+
 def confirm(request, id):
     if request.method == 'POST':
         form = ConfirmationForm(request.POST)
         if form.is_valid():
             code = form.cleaned_data['confirmation_code']
-            
+
             user = CustomUser.objects.filter(confirmation_code=code, id=id).first()
             if user is None:
                 messages.error(request, 'Confirmation code is invalid')
@@ -99,8 +98,7 @@ def confirm(request, id):
 
 def resend_code(request, id):
     user = CustomUser.objects.get(id=id)
-    form = ConfirmationForm()
-    
+
     if user:
         send_confirm_mail(user=user, email=user.email)
         messages.info(request, 'A confirmation code has been sent to your address, please confirm your email address to activate your account')
@@ -118,7 +116,7 @@ def login_user(request):
             form = CustomAuthForm(request.POST)
             if form.is_valid():
                 cd = form.cleaned_data
-                user = authenticate(request, email = cd['email'], password=cd['password']) 
+                user = authenticate(request, email = cd['email'], password=cd['password'])
                 if user is not None:
                     if user.is_active:
                         login(request, user)

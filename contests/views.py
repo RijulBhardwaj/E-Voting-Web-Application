@@ -1,13 +1,15 @@
-from accounts.utils import decode_data
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from .forms import UploadQrcodeForm, CreateContestForm, JoinContestForm
-from .models import *
 
 import cv2 as cv
 import numpy as np
-import os
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+
+from accounts.utils import decode_data
+
+from .forms import CreateContestForm, JoinContestForm, UploadQrcodeForm
+from .models import *
+
 
 def home(request):
     context = {}
@@ -15,11 +17,11 @@ def home(request):
 
 def verify(request):
     if request.method == 'POST':
-        
+
         form = UploadQrcodeForm(request.POST, request.FILES)
         if form.is_valid():
             qrcode_str = request.FILES['qrcode'].read()
-            npimg = np.fromstring(qrcode_str, np.uint8)
+            npimg = np.frombuffer(qrcode_str, np.uint8)
             im = cv.imdecode(npimg, cv.IMREAD_COLOR)
             det = cv.QRCodeDetector()
             retval, points, straight_qrcode = det.detectAndDecode(im)
@@ -28,9 +30,8 @@ def verify(request):
             return redirect('contest:home')
     else:
         form = UploadQrcodeForm()
-        context = {'form':form}
-        return render(request, 'contests/verify.html', context)
-        
+    return render(request, 'contests/verify.html', {'form': form})
+
 @login_required
 def contest(request):
     if request.method == 'POST':
@@ -52,9 +53,9 @@ def join_contest(request):
         if form.is_valid():
             contest_code = form.cleaned_data['contest_code']
             manifesto = form.cleaned_data['manifesto']
-            contest = Contest.objects.get(contest_code=contest_code)
+            contest = Contest.objects.filter(contest_code=contest_code).first()
             if contest:
-                contestant = Contestant.objects.create(user=request.user,contest=contest, name=request.user.name, manifesto=manifesto)
+                Contestant.objects.create(user=request.user,contest=contest, name=request.user.name, manifesto=manifesto)
                 messages.success(request, 'Joined Contest sucessfully')
                 return redirect('account:dashboard', id=request.user.id)
             else:

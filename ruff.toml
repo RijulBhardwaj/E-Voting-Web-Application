@@ -1,0 +1,7 @@
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+select = ["E", "F", "W", "I"]
+# Legacy star imports in models/forms/views; E501 is covered by the formatter-free style here.
+ignore = ["F403", "F405", "E501"]

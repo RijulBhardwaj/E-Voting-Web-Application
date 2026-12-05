@@ -13,7 +13,7 @@
 
 <p align="center">
 <a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
-<a href="#results"><img src="https://img.shields.io/badge/TESTS-5_PASSING-16A34A?style=for-the-badge&labelColor=0D1117" alt="TESTS: 5 PASSING"></a>
+<a href="#results"><img src="https://img.shields.io/badge/TESTS-10_PASSING-16A34A?style=for-the-badge&labelColor=0D1117" alt="TESTS: 10 PASSING"></a>
 <img src="https://img.shields.io/badge/PYTHON-3.11_VERIFIED-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.11 VERIFIED">
 <img src="https://img.shields.io/badge/STATUS-HACKATHON_PROTOTYPE-F97316?style=for-the-badge&labelColor=0D1117" alt="STATUS: HACKATHON PROTOTYPE">
 <img src="https://img.shields.io/badge/STACK-DJANGO_%2B_QR-092E20?style=for-the-badge&labelColor=0D1117" alt="STACK: DJANGO + QR">
@@ -67,22 +67,59 @@ flowchart LR
 
 ## Tech stack
 
-Django 3.1.4, Python 3.8, SQLite, Bootstrap, JavaScript, `qrcode`, `django-storages` + `boto3`, Pillow, OpenCV (QR decode).
+Django 4.2, Python 3.13, SQLite (local) or Postgres via `DATABASE_URL`, WhiteNoise, gunicorn, Bootstrap, JavaScript, `qrcode`, `django-storages` + `boto3`, Pillow, OpenCV (QR decode).
 
 ## Quickstart
 
-Verified on Python 3.11 with Django 4.2 (a fresh virtualenv).
+Verified on Python 3.13 with Django 4.2.
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
+export DJANGO_DEBUG=1                 # local development; without it a DJANGO_SECRET_KEY is required
 python manage.py migrate
-python manage.py test        # 5 tests
-python manage.py runserver   # http://127.0.0.1:8000
+python manage.py test                 # 10 tests
+ruff check .
+python manage.py runserver            # http://127.0.0.1:8000
 ```
 
-With no SMTP credentials the confirmation e-mail (containing the code) prints in the server console. Configuration is read from environment variables, see `.env.example`: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `EMAIL_HOST_USER`, `GMAIL_PASSWORD` (enables real SMTP), and `AWS_STORAGE_BUCKET_NAME` plus keys (enables S3 media storage).
+With no SMTP credentials the confirmation e-mail (containing the code) prints in the server console.
+
+### Configuration (environment variables, see `.env.example`)
+
+| Variable | Meaning |
+|---|---|
+| `DJANGO_DEBUG` | `1` for development. Default `0` (production mode: HTTPS redirect, secure cookies, HSTS). |
+| `DJANGO_SECRET_KEY` | Required when `DJANGO_DEBUG` is not `1`. |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated hosts. `RENDER_EXTERNAL_HOSTNAME` is added automatically on Render. |
+| `DATABASE_URL` | Any URL understood by `dj-database-url` (Postgres on Render). Default: local SQLite. |
+| `DJANGO_SSL_REDIRECT` | Set `0` to test production mode over plain HTTP. |
+| `EMAIL_HOST_USER`, `GMAIL_PASSWORD` | Enable real SMTP (otherwise e-mails print to the console). |
+| `AWS_*`, `AWS_STORAGE_BUCKET_NAME` | Enable S3 storage for QR images. |
 
 Pages: `/` home, `/account/register/`, `/account/login/`, `/verify/` (upload a QR image), `/create_contest/` and `/join_contest/` (login required), `/admin/`.
+
+## Deploy to Render (free tier)
+
+1. Push this repo to GitHub and in Render choose **New > Blueprint**, pointing at the repo. `render.yaml` creates a free web service and a free Postgres database and generates `DJANGO_SECRET_KEY`.
+2. The build runs `build.sh` (install, `collectstatic`, `migrate`); the service starts with gunicorn (`Procfile` is provided for other Procfile hosts).
+3. Optional: set `EMAIL_HOST_USER` and `GMAIL_PASSWORD` in the dashboard so confirmation e-mails are really sent, then create an admin with `python manage.py createsuperuser` in the Render shell.
+
+Caveats of the free tier: the web service sleeps after inactivity (slow first request), the free Postgres database is time-limited by Render, and the container disk is ephemeral, so generated QR images are lost on redeploy unless you configure S3 (`AWS_STORAGE_BUCKET_NAME`). Static files are served by WhiteNoise. `python manage.py check --deploy` is clean with production settings (it runs in CI).
+
+## Security model of the QR code
+
+- Each registered user gets a QR image encoding `base64(email)`. `/verify/` decodes an uploaded image with OpenCV and recovers the e-mail.
+- Accounts are activated only after an e-mail confirmation code; login is e-mail + password (Django's hashers and validators).
+- Production mode forces HTTPS, secure cookies and HSTS.
+
+**Limitations (read before any real use):**
+
+- The QR payload is only base64, not a signed or encrypted token: anyone who knows an e-mail address can forge the QR. It identifies, it does not authenticate.
+- A QR image can be copied, screenshotted and shared; there is no expiry or one-time use.
+- `/verify/` currently only decodes the QR and prints the e-mail; it does not authenticate anyone.
+- **Vote casting is not implemented**: there is no Vote model, so there is no one-vote-per-voter rule, no per-device limit and no results tally, and consequently no tests for them. Only registration, confirmation, login, contest creation/joining and QR decode are tested.
+- Confirmation codes come from Python's `random` (not `secrets`) and the confirm endpoint is not rate limited.
+- No ballot secrecy, auditability or coercion resistance. This is a hackathon prototype, not suitable for binding elections.
 
 ## Project structure
 
@@ -96,12 +133,11 @@ static/         css, js
 
 ## Results
 
-No performance or accuracy measurements. Test suite: 5 Django tests pass (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard).
+No performance or accuracy measurements. Test suite: 10 Django tests pass (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard, QR encode/decode and verify upload, unknown contest code, dashboard privacy).
 
 ## Roadmap
 
 - Cast-vote flow: there is no Vote model or view (the `/verify/` page only decodes the QR and prints the e-mail), so voting itself is not implemented. Add a Vote model, one vote per voter per contest, and a tally page.
-- Add tests, CI, and a free-tier demo deployment.
 - Add a LICENSE.
 
 ## Security note

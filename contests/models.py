@@ -1,11 +1,11 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _ 
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import CustomUser
 
 from .utils import generate_code
 
-from django.utils import timezone
 
 # Create your models here.
 class Contest(models.Model):

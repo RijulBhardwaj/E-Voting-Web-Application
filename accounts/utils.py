@@ -1,5 +1,5 @@
-import random
 import base64
+import random
 
 
 def generate_code():
