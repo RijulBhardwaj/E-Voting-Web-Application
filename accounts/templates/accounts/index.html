@@ -34,7 +34,7 @@
                                 <h4>{{contest.name}}</h4>
                                 <p>{{contest.description}}</p>
                                 Contest Code: {{contest.contest_code}}<br>
-                                <a href="{% url 'contest:verify-contest' contest.id %}">Vote</a> · <a href="{% url 'contest:results' contest.id %}">Results</a><br>
+                                <a href="{% url 'contest:ticket' contest.id %}">Voting pass</a> · <a href="{% url 'contest:list' %}">All contests</a> · <a href="{% url 'contest:results' contest.id %}">Results</a><br>
                                 <h5 class='mt-2'>Contestants:</h5>
                                 {% for contestant in contest.contestant_set.all %}
                                     <p>{{contestant.name}}<br><small>{{contestant.manifesto}}</small></p>

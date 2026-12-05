@@ -62,3 +62,11 @@ class Vote(models.Model):
 
     def __str__(self):
         return f'{self.user_id} -> {self.contestant_id} in {self.contest_id}'
+
+
+class UsedPassNonce(models.Model):
+    """Nonces of voting passes already presented; a pass works once."""
+    nonce = models.CharField(max_length=64, unique=True)
+    user = models.ForeignKey(CustomUser, models.CASCADE)
+    contest = models.ForeignKey(Contest, models.CASCADE)
+    used_at = models.DateTimeField(default=timezone.now)

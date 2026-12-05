@@ -3,16 +3,20 @@ import time
 
 import cv2 as cv
 import numpy as np
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from accounts.utils import decode_data
 
 from .forms import CreateContestForm, JoinContestForm, UploadQrcodeForm, VoteForm
 from .models import *
+from .ratelimit import rate_limit
+from .tokens import PassError, check_pass, issue_pass, pass_png_data_uri
 
 
 def home(request):
@@ -22,19 +26,30 @@ def home(request):
 VERIFY_TTL_SECONDS = 600
 
 
-def _decode_qr_email(uploaded):
-    """Return the e-mail encoded in an uploaded QR image, or None if unreadable."""
+def _qr_text(uploaded):
+    """Raw text of an uploaded QR image ('' if unreadable)."""
     npimg = np.frombuffer(uploaded.read(), np.uint8)
     im = cv.imdecode(npimg, cv.IMREAD_COLOR)
     if im is None:
-        return None
-    text, _points, _straight = cv.QRCodeDetector().detectAndDecode(im)
+        return ''
+    # The Aruco-based detector is markedly more reliable than the classic one on dense codes.
+    for detector in (cv.QRCodeDetectorAruco(), cv.QRCodeDetector()):
+        text = detector.detectAndDecode(im)[0]
+        if text:
+            return text
+    return ''
+
+
+def _decode_qr_email(uploaded):
+    """Return the e-mail encoded in an uploaded account QR image, or None if unreadable."""
+    text = _qr_text(uploaded)
     try:
         return decode_data(text) if text else None
     except ValueError:  # bad base64 or non-ascii payload
         return None
 
 
+@rate_limit('verify')
 def verify(request, contest_id=None):
     """Upload a QR image. With a contest id, a matching QR for the logged-in user unlocks voting."""
     contest = get_object_or_404(Contest, id=contest_id) if contest_id else None
@@ -43,16 +58,24 @@ def verify(request, contest_id=None):
     if request.method == 'POST':
         form = UploadQrcodeForm(request.POST, request.FILES)
         if form.is_valid():
-            email = _decode_qr_email(request.FILES['qrcode'])
             if contest is None:
+                _decode_qr_email(request.FILES['qrcode'])
                 return redirect('contest:home')
-            if email is not None and email.lower() == request.user.email.lower():
+            try:
+                nonce = check_pass(_qr_text(request.FILES['qrcode']), request.user, contest)
+                try:
+                    with transaction.atomic():
+                        UsedPassNonce.objects.create(nonce=nonce, user=request.user, contest=contest)
+                except IntegrityError:
+                    raise PassError('This voting pass was already used. Get a new one.')
+            except PassError as exc:
+                messages.error(request, str(exc))
+            else:
                 verified = request.session.get('qr_verified', {})
                 verified[str(contest.id)] = time.time()
                 request.session['qr_verified'] = verified
                 messages.success(request, 'QR code verified. You can now vote.')
                 return redirect('contest:vote', contest_id=contest.id)
-            messages.error(request, 'QR code is unreadable or does not belong to your account.')
     else:
         form = UploadQrcodeForm()
     return render(request, 'contests/verify.html', {'form': form, 'contest': contest})
@@ -64,6 +87,7 @@ def _is_verified(request, contest):
 
 
 @login_required
+@rate_limit('vote')
 def vote(request, contest_id):
     contest = get_object_or_404(Contest, id=contest_id)
     if Vote.objects.filter(user=request.user, contest=contest).exists():
@@ -135,3 +159,27 @@ def join_contest(request):
         form = JoinContestForm()
         context = {'form':form}
         return render(request, 'contests/join.html', context)
+
+
+@login_required
+def ticket(request, contest_id):
+    """Issue a fresh signed voting pass (QR) for the logged-in user and this contest."""
+    contest = get_object_or_404(Contest, id=contest_id)
+    if contest.is_closed():
+        messages.error(request, 'Voting has closed for this contest.')
+        return redirect('contest:list')
+    token = issue_pass(request.user, contest)
+    return render(request, 'contests/ticket.html', {
+        'contest': contest, 'qr': pass_png_data_uri(token),
+        'minutes': getattr(settings, 'VOTE_PASS_MAX_AGE', 900) // 60})
+
+
+@login_required
+def contest_list(request):
+    now = timezone.now()
+    contests = Contest.objects.order_by('opens_at')
+    groups = {'open': [], 'upcoming': [], 'closed': []}
+    for c in contests:
+        key = 'closed' if c.is_closed(now) else 'open' if c.is_open(now) else 'upcoming'
+        groups[key].append(c)
+    return render(request, 'contests/list.html', groups)

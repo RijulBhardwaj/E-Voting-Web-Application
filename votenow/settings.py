@@ -177,3 +177,8 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Voting pass (signed QR) lifetime and verify/vote rate limit (requests per window, per user or IP).
+VOTE_PASS_MAX_AGE = int(os.environ.get('VOTE_PASS_MAX_AGE', '900'))
+RATE_LIMIT_MAX = int(os.environ.get('RATE_LIMIT_MAX', '20'))
+RATE_LIMIT_WINDOW = int(os.environ.get('RATE_LIMIT_WINDOW', '60'))

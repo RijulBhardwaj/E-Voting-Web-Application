@@ -1,0 +1,22 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Contests{% endblock %}
+
+{% block body %}
+    <div class="container" style="float: right; padding: 30px;">
+        <h3>Open now</h3>
+        {% for c in open %}
+            <p><b>{{ c.name }}</b>{% if c.closes_at %} (closes {{ c.closes_at }}){% endif %}<br>
+            <a href="{% url 'contest:ticket' c.id %}">Get voting pass</a> ·
+            <a href="{% url 'contest:verify-contest' c.id %}">Verify and vote</a> ·
+            <a href="{% url 'contest:results' c.id %}">Results</a></p>
+        {% empty %}<p class="text-muted">None.</p>{% endfor %}
+        <h3>Upcoming</h3>
+        {% for c in upcoming %}
+            <p><b>{{ c.name }}</b> (opens {{ c.opens_at }})</p>
+        {% empty %}<p class="text-muted">None.</p>{% endfor %}
+        <h3>Closed</h3>
+        {% for c in closed %}
+            <p><b>{{ c.name }}</b> (closed {{ c.closes_at }}) · <a href="{% url 'contest:results' c.id %}">Results</a></p>
+        {% empty %}<p class="text-muted">None.</p>{% endfor %}
+    </div>
+{% endblock %}
