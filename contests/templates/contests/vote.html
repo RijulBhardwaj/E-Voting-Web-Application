@@ -1,0 +1,20 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Vote{% endblock %}
+
+{% block body %}
+    <div class="container" style="float: right; padding: 30px;">
+        <h3>{{ contest.name }}</h3>
+        {% if already %}
+            <p>You have already voted in this contest. Each account can vote once.</p>
+        {% elif closed %}
+            <p>Voting is not open for this contest (opens {{ contest.opens_at }}{% if contest.closes_at %}, closes {{ contest.closes_at }}{% endif %}).</p>
+        {% else %}
+            <form method="POST">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn btn-info">Cast vote</button>
+            </form>
+        {% endif %}
+        <a href="{% url 'contest:results' contest.id %}">Results</a>
+    </div>
+{% endblock %}

@@ -13,7 +13,7 @@
 
 <p align="center">
 <a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
-<a href="#results"><img src="https://img.shields.io/badge/TESTS-10_PASSING-16A34A?style=for-the-badge&labelColor=0D1117" alt="TESTS: 10 PASSING"></a>
+<a href="#results"><img src="https://img.shields.io/badge/TESTS-23_PASSING-16A34A?style=for-the-badge&labelColor=0D1117" alt="TESTS: 23 PASSING"></a>
 <img src="https://img.shields.io/badge/PYTHON-3.11_VERIFIED-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.11 VERIFIED">
 <img src="https://img.shields.io/badge/STATUS-HACKATHON_PROTOTYPE-F97316?style=for-the-badge&labelColor=0D1117" alt="STATUS: HACKATHON PROTOTYPE">
 <img src="https://img.shields.io/badge/STACK-DJANGO_%2B_QR-092E20?style=for-the-badge&labelColor=0D1117" alt="STACK: DJANGO + QR">
@@ -34,7 +34,7 @@
 
 <p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
 
-<img src="assets/banner.svg" alt="E-Voting Web Application: register with email confirmation, create a contest, per-user QR code, join and verify. Five Django tests pass; vote casting is not implemented." width="900">
+<img src="assets/banner.svg" alt="E-Voting Web Application: register with email confirmation, create a contest, per-user QR code, join and verify. QR-verified voting with one vote per user, results after close." width="900">
 
 </div>
 
@@ -48,7 +48,9 @@
 ## Features
 
 - Email-confirmed registration with a custom user model (`accounts.CustomUser`) and a per-user QR code.
-- Create a contest, join a contest, verify a voter via QR code (`contests` app).
+- Create a contest with optional open/close times; join it as a candidate with a code; vote; see results (`contests` app).
+- Voting flow: log in, open `/verify/<contest id>/` and upload your own QR image, then pick a candidate at `/vote/<contest id>/`. One vote per account per contest (database unique constraint plus a view check). Voting only works inside the open window.
+- Results at `/results/<contest id>/`: visible to everyone after the contest closes, and to the creator at any time. Vote, Contest and Contestant are registered in the admin.
 - Bootstrap templates for login, register, confirm, contest and verify pages.
 - Optional S3 media storage through `django-storages`.
 
@@ -77,7 +79,7 @@ Verified on Python 3.13 with Django 4.2.
 pip install -r requirements.txt -r requirements-dev.txt
 export DJANGO_DEBUG=1                 # local development; without it a DJANGO_SECRET_KEY is required
 python manage.py migrate
-python manage.py test                 # 10 tests
+python manage.py test                 # 23 tests
 ruff check .
 python manage.py runserver            # http://127.0.0.1:8000
 ```
@@ -116,8 +118,9 @@ Caveats of the free tier: the web service sleeps after inactivity (slow first re
 
 - The QR payload is only base64, not a signed or encrypted token: anyone who knows an e-mail address can forge the QR. It identifies, it does not authenticate.
 - A QR image can be copied, screenshotted and shared; there is no expiry or one-time use.
-- `/verify/` currently only decodes the QR and prints the e-mail; it does not authenticate anyone.
-- **Vote casting is not implemented**: there is no Vote model, so there is no one-vote-per-voter rule, no per-device limit and no results tally, and consequently no tests for them. Only registration, confirmation, login, contest creation/joining and QR decode are tested.
+- Voting is gated on the QR check: the uploaded QR must decode to the logged-in user's e-mail; this sets a per-contest session flag valid for 10 minutes and cleared after the vote. Because the QR is forgeable (above), the real protection is the login session, not the QR.
+- One vote per user per contest is enforced by a database unique constraint (`one_vote_per_user_per_contest`) and checked in the view; votes outside the open/close window are rejected with 403; a candidate from another contest is rejected.
+- Votes are stored with the voter's user id, so the ballot is not secret: the contest creator (admin) can see who voted for whom. There is no per-device limit (a person with several accounts can vote several times), no audit log or receipt, no rate limiting, and no recount or tamper-evidence.
 - Confirmation codes come from Python's `random` (not `secrets`) and the confirm endpoint is not rate limited.
 - No ballot secrecy, auditability or coercion resistance. This is a hackathon prototype, not suitable for binding elections.
 
@@ -133,11 +136,11 @@ static/         css, js
 
 ## Results
 
-No performance or accuracy measurements. Test suite: 10 Django tests pass (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard, QR encode/decode and verify upload, unknown contest code, dashboard privacy).
+No performance or accuracy measurements. Test suite: 23 Django tests pass (including the voting flow) (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard, QR encode/decode and verify upload, unknown contest code, dashboard privacy).
 
 ## Roadmap
 
-- Cast-vote flow: there is no Vote model or view (the `/verify/` page only decodes the QR and prints the e-mail), so voting itself is not implemented. Add a Vote model, one vote per voter per contest, and a tally page.
+- Secret ballots (separate voter-eligibility from ballot records), signed or one-time QR tokens, per-device limits, audit log, contest listing/discovery page.
 - Add a LICENSE.
 
 ## Security note
