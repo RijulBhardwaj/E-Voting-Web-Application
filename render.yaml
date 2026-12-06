@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: voteabhi
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn votenow.wsgi --bind 0.0.0.0:$PORT --log-file -
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: voteabhi-db
+          property: connectionString
+
+databases:
+  - name: voteabhi-db
+    plan: free

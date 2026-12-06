@@ -26,14 +26,14 @@
     <div class="wrapper">
         <div class="sidebar">
             <div class="logo">
-                <img src="{{request.user.qr_code.url}}" alt="Qrcode" class="form-control">
+                {% if request.user.qr_code %}<img src="{{request.user.qr_code.url}}" alt="Qrcode" class="form-control">{% endif %}
                 <p class="text">{{request.user.name}}</p>
             </div>
 
             <ul>
                 <li><a href="{% url 'account:dashboard' id=request.user.id %}"><i class="fas fa-home"></i>Home</a></li>
-                <li><a href="{% url 'contest:join-contest' %}"><i class="fas fa-project-diagram"></i>Join Contest</a></li>
-                <li><a href="{% url 'contest:create-contest' %}"><i class="fas fa-poll-h"></i>Create Contest</a></li>
+                <li><a href="{% url 'contest:join-contest' %}"><i class="fas fa-project-diagram"></i>Join contest</a></li>
+                <li><a href="{% url 'contest:create-contest' %}"><i class="fas fa-poll-h"></i>Create contest</a></li>
                 <li><a href="{% url 'account:logout' %}"><i class="fas fa-sign-out-alt"></i>Logout</a></li>
             </ul>
             <!--

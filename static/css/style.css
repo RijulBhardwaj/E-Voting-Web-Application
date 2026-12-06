@@ -9990,9 +9990,8 @@ hr.light {
   padding: 1.25rem 2.25rem;
   font-size: 0.85rem;
   font-weight: 700;
-  text-transform: uppercase;
   border: none;
-  border-radius: 10rem;
+  border-radius: 0.25rem;
 }
 
 .page-section {
@@ -10064,11 +10063,7 @@ hr.light {
 header.masthead {
   padding-top: 10rem;
   padding-bottom: calc(10rem - 4.5rem);
-  background: url('https://cdn.pixabay.com/photo/2016/08/15/10/17/survey-1594962_960_720.jpg');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: scroll;
-  background-size: cover;
+  background: #212529;
 }
 header.masthead h1 {
   font-size: 2.25rem;

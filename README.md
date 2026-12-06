@@ -13,7 +13,7 @@
 
 <p align="center">
 <a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
-<a href="#results"><img src="https://img.shields.io/badge/TESTS-5_PASSING-16A34A?style=for-the-badge&labelColor=0D1117" alt="TESTS: 5 PASSING"></a>
+<a href="#results"><img src="https://img.shields.io/badge/TESTS-36_PASSING-16A34A?style=for-the-badge&labelColor=0D1117" alt="TESTS: 36 PASSING"></a>
 <img src="https://img.shields.io/badge/PYTHON-3.11_VERIFIED-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.11 VERIFIED">
 <img src="https://img.shields.io/badge/STATUS-HACKATHON_PROTOTYPE-F97316?style=for-the-badge&labelColor=0D1117" alt="STATUS: HACKATHON PROTOTYPE">
 <img src="https://img.shields.io/badge/STACK-DJANGO_%2B_QR-092E20?style=for-the-badge&labelColor=0D1117" alt="STACK: DJANGO + QR">
@@ -27,6 +27,10 @@
 <img src="https://img.shields.io/badge/boto3-FF9900?style=flat" alt="boto3">
 </p>
 <!-- LIVE_DEMO -->
+<p align="center">
+<a href="https://github.com/RijulBhardwaj/e-voting-web-application/actions/workflows/ci.yml"><img src="https://github.com/RijulBhardwaj/e-voting-web-application/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm" alt="CI"></a>
+<a href="https://render.com/deploy?repo=https://github.com/RijulBhardwaj/e-voting-web-application/tree/ccr-89469e25-qxfhkm"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
+</p>
 
 <img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+manage.py+test;python+manage.py+runserver" alt="Animated terminal line typing: python manage.py test ; python manage.py runserver">
 
@@ -34,7 +38,7 @@
 
 <p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
 
-<img src="assets/banner.svg" alt="E-Voting Web Application: register with email confirmation, create a contest, per-user QR code, join and verify. Five Django tests pass; vote casting is not implemented." width="900">
+<img src="assets/banner.svg" alt="E-Voting Web Application: register with email confirmation, create a contest, per-user QR code, join and verify. QR-verified voting with one vote per user, results after close." width="900">
 
 </div>
 
@@ -45,10 +49,38 @@
 - **2023-08-26**: Hackathon code uploaded.
 
 
+## Screenshots
+
+| Home | Contest list |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Contest list](docs/screenshots/contests.png) |
+| **Voting pass QR** | **Results** |
+| ![Voting pass](docs/screenshots/voting-pass.png) | ![Results](docs/screenshots/results.png) |
+
+Captured from a local run with a throwaway demo database (demo accounts only).
+
+## Who it's for
+
+Student councils, clubs and hackathon judges who want a quick QR-based vote among confirmed accounts. Not for binding elections (see the limitations below).
+
+## Quick start
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+DJANGO_DEBUG=1 python manage.py migrate
+DJANGO_DEBUG=1 python manage.py runserver
+```
+
+## Tests
+
+`DJANGO_DEBUG=1 python manage.py test` runs 36 tests (all passing locally); `ruff check .` is clean. CI runs both on every push and pull request.
+
 ## Features
 
 - Email-confirmed registration with a custom user model (`accounts.CustomUser`) and a per-user QR code.
-- Create a contest, join a contest, verify a voter via QR code (`contests` app).
+- Create a contest with optional open/close times; join it as a candidate with a code; vote; see results (`contests` app).
+- Voting flow: log in, open `/contests/` (open, upcoming and closed contests), get a one-time voting pass QR at `/ticket/<contest id>/`, upload it at `/verify/<contest id>/`, then pick a candidate at `/vote/<contest id>/`. One vote per account per contest (database unique constraint plus a view check). Voting only works inside the open window.
+- Results at `/results/<contest id>/`: visible to everyone after the contest closes, and to the creator at any time. Vote, Contest and Contestant are registered in the admin.
 - Bootstrap templates for login, register, confirm, contest and verify pages.
 - Optional S3 media storage through `django-storages`.
 
@@ -67,22 +99,60 @@ flowchart LR
 
 ## Tech stack
 
-Django 3.1.4, Python 3.8, SQLite, Bootstrap, JavaScript, `qrcode`, `django-storages` + `boto3`, Pillow, OpenCV (QR decode).
+Django 4.2, Python 3.13, SQLite (local) or Postgres via `DATABASE_URL`, WhiteNoise, gunicorn, Bootstrap, JavaScript, `qrcode`, `django-storages` + `boto3`, Pillow, OpenCV (QR decode).
 
-## Quickstart
+## Run locally (details)
 
-Verified on Python 3.11 with Django 4.2 (a fresh virtualenv).
+Verified on Python 3.13 with Django 4.2.
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
+export DJANGO_DEBUG=1                 # local development; without it a DJANGO_SECRET_KEY is required
 python manage.py migrate
-python manage.py test        # 5 tests
-python manage.py runserver   # http://127.0.0.1:8000
+python manage.py test                 # 36 tests
+ruff check .
+python manage.py runserver            # http://127.0.0.1:8000
 ```
 
-With no SMTP credentials the confirmation e-mail (containing the code) prints in the server console. Configuration is read from environment variables, see `.env.example`: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `EMAIL_HOST_USER`, `GMAIL_PASSWORD` (enables real SMTP), and `AWS_STORAGE_BUCKET_NAME` plus keys (enables S3 media storage).
+With no SMTP credentials the confirmation e-mail (containing the code) prints in the server console.
+
+### Configuration (environment variables, see `.env.example`)
+
+| Variable | Meaning |
+|---|---|
+| `DJANGO_DEBUG` | `1` for development. Default `0` (production mode: HTTPS redirect, secure cookies, HSTS). |
+| `DJANGO_SECRET_KEY` | Required when `DJANGO_DEBUG` is not `1`. |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated hosts. `RENDER_EXTERNAL_HOSTNAME` is added automatically on Render. |
+| `DATABASE_URL` | Any URL understood by `dj-database-url` (Postgres on Render). Default: local SQLite. |
+| `DJANGO_SSL_REDIRECT` | Set `0` to test production mode over plain HTTP. |
+| `EMAIL_HOST_USER`, `GMAIL_PASSWORD` | Enable real SMTP (otherwise e-mails print to the console). |
+| `AWS_*`, `AWS_STORAGE_BUCKET_NAME` | Enable S3 storage for QR images. |
 
 Pages: `/` home, `/account/register/`, `/account/login/`, `/verify/` (upload a QR image), `/create_contest/` and `/join_contest/` (login required), `/admin/`.
+
+## Deploy to Render (free tier)
+
+1. Push this repo to GitHub and in Render choose **New > Blueprint**, pointing at the repo. `render.yaml` creates a free web service and a free Postgres database and generates `DJANGO_SECRET_KEY`.
+2. The build runs `build.sh` (install, `collectstatic`, `migrate`); the service starts with gunicorn (`Procfile` is provided for other Procfile hosts).
+3. Optional: set `EMAIL_HOST_USER` and `GMAIL_PASSWORD` in the dashboard so confirmation e-mails are really sent, then create an admin with `python manage.py createsuperuser` in the Render shell.
+
+Caveats of the free tier: the web service sleeps after inactivity (slow first request), the free Postgres database is time-limited by Render, and the container disk is ephemeral, so generated QR images are lost on redeploy unless you configure S3 (`AWS_STORAGE_BUCKET_NAME`). Static files are served by WhiteNoise. `python manage.py check --deploy` is clean with production settings (it runs in CI).
+
+## Limitations and security model of the QR code
+
+- Registration still produces an account QR (`base64(email)`), but it is identification only and does not unlock voting.
+- Voting uses a per-contest **voting pass**: a QR code holding a `django.core.signing.TimestampSigner` token (payload: user id, contest id, random nonce; HMAC with `SECRET_KEY` and a dedicated salt). On verify the server rejects a bad signature, an expired token (`VOTE_PASS_MAX_AGE`, default 900 s), a token for another user or another contest, and a reused nonce (nonces are stored in `UsedPassNonce`). A successful verify sets a per-contest session flag valid for 10 minutes, cleared after the vote.
+- One vote per user per contest: database unique constraint (`one_vote_per_user_per_contest`) plus a view check. Votes outside the open/close window, or for a candidate of another contest, are rejected.
+- `/verify/` and `/vote/` POSTs are rate limited per user (default 20 per 60 s, `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW`) using Django's cache.
+- Accounts need e-mail confirmation; production mode forces HTTPS, secure cookies and HSTS.
+
+**Limitations (read before any real use):**
+
+- The pass is a bearer token: whoever holds the file while it is valid and unused, and is logged in as that user, can use it; but it cannot be forged without `SECRET_KEY`, and the login session is still the main identity check. The pass is shown on a web page, so it adds replay and cross-contest protection rather than a second factor.
+- The rate limiter uses the default per-process in-memory cache: limits are per worker and reset on restart. Configure a shared cache (Redis/Memcached/database) for multiple workers.
+- Votes store the voter's user id, so the ballot is not secret: an administrator can see who voted for whom. There is no per-device limit (several accounts can vote several times), no audit log or receipt, and no recount or tamper-evidence.
+- Confirmation codes come from Python's `random` (not `secrets`) and the confirm endpoint is not rate limited.
+- No ballot secrecy, auditability or coercion resistance. This is a hackathon prototype, not suitable for binding elections.
 
 ## Project structure
 
@@ -94,15 +164,18 @@ contests/       Contest, Contestant, create/join/verify views, migrations, templ
 static/         css, js
 ```
 
-## Results
+## Metrics
 
-No performance or accuracy measurements. Test suite: 5 Django tests pass (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard).
+No performance or accuracy measurements. Test suite: 36 Django tests pass (including the voting flow) (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard, QR encode/decode and verify upload, unknown contest code, dashboard privacy).
 
 ## Roadmap
 
-- Cast-vote flow: there is no Vote model or view (the `/verify/` page only decodes the QR and prints the e-mail), so voting itself is not implemented. Add a Vote model, one vote per voter per contest, and a tally page.
-- Add tests, CI, and a free-tier demo deployment.
+- Secret ballots (separate voter-eligibility from ballot records), signed or one-time QR tokens, per-device limits, audit log, contest listing/discovery page.
 - Add a LICENSE.
+
+## Data & licences
+
+No datasets. Votes and accounts live in your own database (SQLite or Postgres); no LICENSE file yet.
 
 ## Security note
 

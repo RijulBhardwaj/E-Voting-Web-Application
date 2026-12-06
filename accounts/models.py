@@ -1,16 +1,13 @@
+from io import BytesIO
+
 import qrcode
-from io import StringIO, BytesIO
-import base64
-
-
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.core.files.uploadedfile import InMemoryUploadedFile
-from django.core.validators import FileExtensionValidator
 from django.db import models
-from django.utils.translation import gettext_lazy as _ 
+from django.utils.translation import gettext_lazy as _
 
-from .utils import generate_code, encode_data
+from .utils import encode_data, generate_code
 
 
 class CustomUserManager(BaseUserManager):
@@ -25,7 +22,7 @@ class CustomUserManager(BaseUserManager):
 
     def create_superuser(self, email, password, **extra_fields):
         extra_fields.setdefault("is_staff", True)
-        extra_fields.setdefault("is_superuser", True) 
+        extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
 
         if extra_fields.get("is_staff") is not True:
@@ -50,7 +47,7 @@ class CustomUser(AbstractUser):
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
- 
+
     objects = CustomUserManager()
 
     def __str__(self):
