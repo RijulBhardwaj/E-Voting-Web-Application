@@ -2,7 +2,7 @@
 {% block title %}Results{% endblock %}
 
 {% block body %}
-    <div class="container" style="float: right; padding: 30px;">
+    <div class="container" style="margin-left: 220px; max-width: 900px; padding: 30px;">
         <h3>{{ contest.name }}: results</h3>
         {% if hidden %}
             <p>Results are visible after voting closes{% if contest.closes_at %} ({{ contest.closes_at }}){% endif %}, or to the contest creator.</p>

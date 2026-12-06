@@ -2,7 +2,7 @@
 {% block title %}Voting pass{% endblock %}
 
 {% block body %}
-    <div class="container" style="float: right; padding: 30px;">
+    <div class="container" style="margin-left: 220px; max-width: 900px; padding: 30px;">
         <h3>Voting pass: {{ contest.name }}</h3>
         <p>This QR code is signed for your account and this contest, works once, and expires in {{ minutes }} minutes. Save the image, then upload it on the verify page.</p>
         <img src="{{ qr }}" alt="Voting pass QR code" width="300" height="300"><br>

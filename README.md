@@ -27,6 +27,10 @@
 <img src="https://img.shields.io/badge/boto3-FF9900?style=flat" alt="boto3">
 </p>
 <!-- LIVE_DEMO -->
+<p align="center">
+<a href="https://github.com/RijulBhardwaj/e-voting-web-application/actions/workflows/ci.yml"><img src="https://github.com/RijulBhardwaj/e-voting-web-application/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm" alt="CI"></a>
+<a href="https://render.com/deploy?repo=https://github.com/RijulBhardwaj/e-voting-web-application/tree/ccr-89469e25-qxfhkm"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
+</p>
 
 <img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+manage.py+test;python+manage.py+runserver" alt="Animated terminal line typing: python manage.py test ; python manage.py runserver">
 
@@ -44,6 +48,32 @@
 - **2026-12-03**: README, env-based settings and 5 passing tests; caches and databases untracked (PR #1).
 - **2023-08-26**: Hackathon code uploaded.
 
+
+## Screenshots
+
+| Home | Contest list |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Contest list](docs/screenshots/contests.png) |
+| **Voting pass QR** | **Results** |
+| ![Voting pass](docs/screenshots/voting-pass.png) | ![Results](docs/screenshots/results.png) |
+
+Captured from a local run with a throwaway demo database (demo accounts only).
+
+## Who it's for
+
+Student councils, clubs and hackathon judges who want a quick QR-based vote among confirmed accounts. Not for binding elections (see the limitations below).
+
+## Quick start
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+DJANGO_DEBUG=1 python manage.py migrate
+DJANGO_DEBUG=1 python manage.py runserver
+```
+
+## Tests
+
+`DJANGO_DEBUG=1 python manage.py test` runs 36 tests (all passing locally); `ruff check .` is clean. CI runs both on every push and pull request.
 
 ## Features
 
@@ -71,7 +101,7 @@ flowchart LR
 
 Django 4.2, Python 3.13, SQLite (local) or Postgres via `DATABASE_URL`, WhiteNoise, gunicorn, Bootstrap, JavaScript, `qrcode`, `django-storages` + `boto3`, Pillow, OpenCV (QR decode).
 
-## Quickstart
+## Run locally (details)
 
 Verified on Python 3.13 with Django 4.2.
 
@@ -108,7 +138,7 @@ Pages: `/` home, `/account/register/`, `/account/login/`, `/verify/` (upload a Q
 
 Caveats of the free tier: the web service sleeps after inactivity (slow first request), the free Postgres database is time-limited by Render, and the container disk is ephemeral, so generated QR images are lost on redeploy unless you configure S3 (`AWS_STORAGE_BUCKET_NAME`). Static files are served by WhiteNoise. `python manage.py check --deploy` is clean with production settings (it runs in CI).
 
-## Security model of the QR code
+## Limitations and security model of the QR code
 
 - Registration still produces an account QR (`base64(email)`), but it is identification only and does not unlock voting.
 - Voting uses a per-contest **voting pass**: a QR code holding a `django.core.signing.TimestampSigner` token (payload: user id, contest id, random nonce; HMAC with `SECRET_KEY` and a dedicated salt). On verify the server rejects a bad signature, an expired token (`VOTE_PASS_MAX_AGE`, default 900 s), a token for another user or another contest, and a reused nonce (nonces are stored in `UsedPassNonce`). A successful verify sets a per-contest session flag valid for 10 minutes, cleared after the vote.
@@ -134,7 +164,7 @@ contests/       Contest, Contestant, create/join/verify views, migrations, templ
 static/         css, js
 ```
 
-## Results
+## Metrics
 
 No performance or accuracy measurements. Test suite: 36 Django tests pass (including the voting flow) (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard, QR encode/decode and verify upload, unknown contest code, dashboard privacy).
 
@@ -142,6 +172,10 @@ No performance or accuracy measurements. Test suite: 36 Django tests pass (inclu
 
 - Secret ballots (separate voter-eligibility from ballot records), signed or one-time QR tokens, per-device limits, audit log, contest listing/discovery page.
 - Add a LICENSE.
+
+## Data & licences
+
+No datasets. Votes and accounts live in your own database (SQLite or Postgres); no LICENSE file yet.
 
 ## Security note
 

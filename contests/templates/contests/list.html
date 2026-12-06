@@ -2,7 +2,7 @@
 {% block title %}Contests{% endblock %}
 
 {% block body %}
-    <div class="container" style="float: right; padding: 30px;">
+    <div class="container" style="margin-left: 220px; max-width: 900px; padding: 30px;">
         <h3>Open now</h3>
         {% for c in open %}
             <p><b>{{ c.name }}</b>{% if c.closes_at %} (closes {{ c.closes_at }}){% endif %}<br>
