@@ -1,5 +1,5 @@
 {% extends 'contests/base.html' %}
-{% block title %} Login Now {% endblock %}
+{% block title %} Log in {% endblock %}
 
 {% block body %}
     <div class="container">
@@ -11,7 +11,7 @@
                         <div id="login-box" class="col-md-12">
                             <form id="login-form" class="form" action="" method="post">
                                 {% csrf_token %}
-                                <h3 class="text-center text-info">Login</h3>
+                                <h3 class="text-center text-info">Log in</h3>
                                 <div class="form-group">
                                     <label for="username" class="text-info">Email:</label><br>
                                     
@@ -26,7 +26,7 @@
                                 </div>
                                 <br />
                                 <div class="form-group">
-                                    <input type="submit" name="submit" class="btn btn-info btn-md" value="Sign In">
+                                    <input type="submit" name="submit" class="btn btn-info btn-md" value="Log in">
                                 </div>
                                 <div id="register-link" class="text-right">
                                     <p class="text-muted">Don't have an account? <a href="{% url 'account:register' %}" class="text-info">Register</a></p>
