@@ -1,0 +1,18 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Results{% endblock %}
+
+{% block body %}
+    <div class="container" style="margin-left: 220px; max-width: 900px; padding: 30px;">
+        <h3>{{ contest.name }}: results</h3>
+        {% if hidden %}
+            <p>Results are visible after voting closes{% if contest.closes_at %} ({{ contest.closes_at }}){% endif %}, or to the contest creator.</p>
+        {% else %}
+            {% if not contest.is_closed %}<p class="text-muted">Voting is still open; these are interim counts visible only to you.</p>{% endif %}
+            <table class="table">
+                <tr><th>Candidate</th><th>Votes</th></tr>
+                {% for c, votes in rows %}<tr><td>{{ c.name }}</td><td>{{ votes }}</td></tr>{% endfor %}
+                <tr><th>Total</th><th>{{ total }}</th></tr>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

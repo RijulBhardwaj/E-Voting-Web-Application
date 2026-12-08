@@ -1,6 +1,7 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
-from django.forms.widgets import PasswordInput, TextInput, EmailInput, FileInput, NumberInput
+from django.contrib.auth.forms import PasswordChangeForm
+from django.forms.widgets import EmailInput, NumberInput, PasswordInput, TextInput
+
 from .models import CustomUser
 
 
@@ -14,12 +15,12 @@ class UserRegistrationForm(forms.ModelForm):
 
     class Meta:
         model = CustomUser
-        fields = ('name','email') 
+        fields = ('name','email')
         widgets = {
         'name':TextInput(attrs={'class':'form-control', 'placeholder':'', 'required':'required'}),
         'email': EmailInput(attrs={'class':'form-control', 'placeholder':'', 'required':'required'}),
     }
-    
+
 class ConfirmationForm(forms.Form):
     confirmation_code = forms.CharField(widget=NumberInput(attrs={'class':'form-control','placeholder':'Confirmation Code ', 'required':'required'}))
 
