@@ -133,7 +133,7 @@ The suite has 36 Django tests covering the registration, confirmation and login 
 
 Caveats of the free tier: the web service sleeps after inactivity (slow first request), the free Postgres database is time-limited by Render, and the container disk is ephemeral, so generated QR images are lost on redeploy unless you configure S3 (`AWS_STORAGE_BUCKET_NAME`). Static files are served by WhiteNoise. `python manage.py check --deploy` is clean with production settings (it runs in CI).
 
-## Limitations and security model of the QR code
+## Limitations and security
 
 - Registration still produces an account QR (`base64(email)`), but it is identification only and does not unlock voting.
 - Voting uses a per-contest **voting pass**: a QR code holding a `django.core.signing.TimestampSigner` token (payload: user id, contest id, random nonce; HMAC with `SECRET_KEY` and a dedicated salt). On verify the server rejects a bad signature, an expired token (`VOTE_PASS_MAX_AGE`, default 900 s), a token for another user or another contest, and a reused nonce (nonces are stored in `UsedPassNonce`). A successful verify sets a per-contest session flag valid for 10 minutes, cleared after the vote.
@@ -148,6 +148,10 @@ Caveats of the free tier: the web service sleeps after inactivity (slow first re
 - Votes store the voter's user id, so the ballot is not secret: an administrator can see who voted for whom. There is no per-device limit (several accounts can vote several times), no audit log or receipt, and no recount or tamper-evidence.
 - Confirmation codes come from Python's `random` (not `secrets`) and the confirm endpoint is not rate limited.
 - No ballot secrecy, auditability or coercion resistance. This is a hackathon prototype, not suitable for binding elections.
+
+### Credentials in git history
+
+Earlier commits contained a Django SECRET_KEY, a Gmail address and AWS access keys in `settings.py`, plus committed SQLite databases with user rows. Settings now read from the environment and the databases are untracked, but the old values remain in git history: **rotate the AWS keys and the secret key**. There is no dataset; votes and accounts live in your own database, and there is no LICENSE file yet.
 
 ## Project structure
 
@@ -168,10 +172,6 @@ Procfile        gunicorn start command for Procfile hosts
 
 - Secret ballots (separate voter eligibility from ballot records), per-device limits, an audit log and a contest discovery page.
 - Add a LICENSE.
-
-## Security note
-
-Earlier commits contained a Django SECRET_KEY, a Gmail address and AWS access keys in `settings.py`, plus committed SQLite databases with user rows. Settings now read from the environment and the databases are untracked, but the old values remain in git history: **rotate the AWS keys and the secret key**. There is no dataset; votes and accounts live in your own database, and there is no LICENSE file yet.
 
 ## Team
 
