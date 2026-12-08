@@ -28,8 +28,8 @@
 </p>
 <!-- LIVE_DEMO -->
 <p align="center">
-<a href="https://github.com/RijulBhardwaj/e-voting-web-application/actions/workflows/ci.yml"><img src="https://github.com/RijulBhardwaj/e-voting-web-application/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm" alt="CI"></a>
-<a href="https://render.com/deploy?repo=https://github.com/RijulBhardwaj/e-voting-web-application/tree/ccr-89469e25-qxfhkm"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
+<a href="https://github.com/RijulBhardwaj/e-voting-web-application/actions/workflows/ci.yml"><img src="https://github.com/RijulBhardwaj/e-voting-web-application/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+<a href="https://render.com/deploy?repo=https://github.com/RijulBhardwaj/e-voting-web-application/tree/main"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
 </p>
 
 <img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+manage.py+test;python+manage.py+runserver" alt="Animated terminal line typing: python manage.py test ; python manage.py runserver">
