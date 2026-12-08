@@ -12,9 +12,9 @@
 </table>
 
 <p align="center">
-<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
-<a href="#results"><img src="https://img.shields.io/badge/TESTS-36_PASSING-16A34A?style=for-the-badge&labelColor=0D1117" alt="TESTS: 36 PASSING"></a>
-<img src="https://img.shields.io/badge/PYTHON-3.11_VERIFIED-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.11 VERIFIED">
+<a href="#quick-start"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
+<a href="#tests-and-ci"><img src="https://img.shields.io/badge/TESTS-36_PASSING-16A34A?style=for-the-badge&labelColor=0D1117" alt="TESTS: 36 PASSING"></a>
+<img src="https://img.shields.io/badge/PYTHON-3.13-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.13">
 <img src="https://img.shields.io/badge/STATUS-HACKATHON_PROTOTYPE-F97316?style=for-the-badge&labelColor=0D1117" alt="STATUS: HACKATHON PROTOTYPE">
 <img src="https://img.shields.io/badge/STACK-DJANGO_%2B_QR-092E20?style=for-the-badge&labelColor=0D1117" alt="STACK: DJANGO + QR">
 </p>
@@ -34,20 +34,17 @@
 
 <img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+manage.py+test;python+manage.py+runserver" alt="Animated terminal line typing: python manage.py test ; python manage.py runserver">
 
-<img src="assets/story.svg" width="100%" alt="Comic strip: a ballot box worries about slow paper ballots, builds Django sign-up, QR codes and contests, and ends with five passing Django tests.">
+<img src="assets/story.svg" width="100%" alt="Comic strip: a ballot box worries about slow paper ballots, builds Django sign-up, QR codes and contests, and ends with 36 passing Django tests.">
 
-<p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
+<p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quick-start">Quickstart</a> · <a href="#tests-and-ci">Results</a> · <a href="#roadmap">Roadmap</a></p>
 
 <img src="assets/banner.svg" alt="E-Voting Web Application: register with email confirmation, create a contest, per-user QR code, join and verify. QR-verified voting with one vote per user, results after close." width="900">
 
 </div>
 
-## 📰 News
+## Overview
 
-- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
-- **2026-12-03**: README, env-based settings and 5 passing tests; caches and databases untracked (PR #1).
-- **2023-08-26**: Hackathon code uploaded.
-
+VoteAbhi lets anyone create a contest, share a code, and collect votes from any device. Voters register with a confirmed e-mail account, receive a per-contest QR voting pass, upload it to prove it is theirs, and cast exactly one vote. It was built with Django for the CodeINovact Hackathon, with the goal of making voting accessible to people who cannot easily travel to a polling place, needing nothing more than a device and a QR image.
 
 ## Screenshots
 
@@ -59,30 +56,25 @@
 
 Captured from a local run with a throwaway demo database (demo accounts only).
 
-## Who it's for
-
-Student councils, clubs and hackathon judges who want a quick QR-based vote among confirmed accounts. Not for binding elections (see the limitations below).
-
-## Quick start
-
-```bash
-pip install -r requirements.txt -r requirements-dev.txt
-DJANGO_DEBUG=1 python manage.py migrate
-DJANGO_DEBUG=1 python manage.py runserver
-```
-
-## Tests
-
-`DJANGO_DEBUG=1 python manage.py test` runs 36 tests (all passing locally); `ruff check .` is clean. CI runs both on every push and pull request.
-
 ## Features
 
 - Email-confirmed registration with a custom user model (`accounts.CustomUser`) and a per-user QR code.
 - Create a contest with optional open/close times; join it as a candidate with a code; vote; see results (`contests` app).
 - Voting flow: log in, open `/contests/` (open, upcoming and closed contests), get a one-time voting pass QR at `/ticket/<contest id>/`, upload it at `/verify/<contest id>/`, then pick a candidate at `/vote/<contest id>/`. One vote per account per contest (database unique constraint plus a view check). Voting only works inside the open window.
 - Results at `/results/<contest id>/`: visible to everyone after the contest closes, and to the creator at any time. Vote, Contest and Contestant are registered in the admin.
+- Signed, expiring, single-use voting passes and per-user rate limiting on verify and vote (see the security model below).
 - Bootstrap templates for login, register, confirm, contest and verify pages.
 - Optional S3 media storage through `django-storages`.
+
+Stack: Django 4.2, Python 3.13, SQLite locally or Postgres via `DATABASE_URL`, WhiteNoise, gunicorn, Bootstrap, JavaScript, `qrcode`, Pillow, OpenCV (QR decode), `django-storages` with `boto3`.
+
+## Use cases
+
+- **Student councils and clubs** running a quick election among confirmed members.
+- **Hackathon and event judges** collecting audience votes by scanning or uploading a QR pass.
+- **Teaching demo** of QR-based authentication, signed tokens and per-user rate limiting in Django.
+
+Not for binding elections (see the limitations below).
 
 ## Architecture
 
@@ -97,24 +89,18 @@ flowchart LR
   Q --> S[(Media: local or S3)]
 ```
 
-## Tech stack
-
-Django 4.2, Python 3.13, SQLite (local) or Postgres via `DATABASE_URL`, WhiteNoise, gunicorn, Bootstrap, JavaScript, `qrcode`, `django-storages` + `boto3`, Pillow, OpenCV (QR decode).
-
-## Run locally (details)
-
-Verified on Python 3.13 with Django 4.2.
+## Quick start
 
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
 export DJANGO_DEBUG=1                 # local development; without it a DJANGO_SECRET_KEY is required
 python manage.py migrate
-python manage.py test                 # 36 tests
-ruff check .
 python manage.py runserver            # http://127.0.0.1:8000
 ```
 
 With no SMTP credentials the confirmation e-mail (containing the code) prints in the server console.
+
+Pages: `/` home, `/account/register/`, `/account/login/`, `/verify/` (upload a QR image), `/create_contest/` and `/join_contest/` (login required), `/admin/`.
 
 ### Configuration (environment variables, see `.env.example`)
 
@@ -129,6 +115,15 @@ With no SMTP credentials the confirmation e-mail (containing the code) prints in
 | `AWS_*`, `AWS_STORAGE_BUCKET_NAME` | Enable S3 storage for QR images. |
 
 Pages: `/` home, `/account/register/`, `/account/login/`, `/verify/` (upload a QR image), `/create_contest/` and `/join_contest/` (login required), `/admin/`.
+
+## Tests and CI
+
+```bash
+DJANGO_DEBUG=1 python manage.py test
+ruff check .
+```
+
+The suite has 36 Django tests covering the registration, confirmation and login flow, wrong-code handling, contest creation and joining, the login guard, QR encode/decode and verify upload, unknown contest codes, dashboard privacy and the full voting flow. CI (`.github/workflows/ci.yml`, Python 3.13) runs the tests, ruff and `check --deploy` on every push and pull request.
 
 ## Deploy to Render (free tier)
 
@@ -156,99 +151,28 @@ Caveats of the free tier: the web service sleeps after inactivity (slow first re
 
 ## Project structure
 
-```
+```text
 manage.py
 votenow/        settings, urls, wsgi, asgi
 accounts/       CustomUser, e-mail confirmation, login, QR generation, migrations, templates
-contests/       Contest, Contestant, create/join/verify views, migrations, templates
+contests/       Contest, Contestant, voting views, tokens, rate limiting, migrations, templates
 static/         css, js
+docs/           screenshots
+assets/         README mascot, banner and comic
+render.yaml     Render blueprint (web service and Postgres)
+build.sh        Render build script
+Procfile        gunicorn start command for Procfile hosts
 ```
-
-## Metrics
-
-No performance or accuracy measurements. Test suite: 36 Django tests pass (including the voting flow) (registration, confirmation and login flow, wrong-code handling, contest creation and joining, login guard, QR encode/decode and verify upload, unknown contest code, dashboard privacy).
 
 ## Roadmap
 
-- Secret ballots (separate voter-eligibility from ballot records), signed or one-time QR tokens, per-device limits, audit log, contest listing/discovery page.
+- Secret ballots (separate voter eligibility from ballot records), per-device limits, an audit log and a contest discovery page.
 - Add a LICENSE.
-
-## Data & licences
-
-No datasets. Votes and accounts live in your own database (SQLite or Postgres); no LICENSE file yet.
 
 ## Security note
 
-Earlier commits contained a Django SECRET_KEY, a Gmail address and AWS access keys in `settings.py`, plus committed SQLite databases with user rows. Settings now read from the environment and the databases are untracked, but the old values remain in git history: **rotate the AWS keys and the secret key**.
+Earlier commits contained a Django SECRET_KEY, a Gmail address and AWS access keys in `settings.py`, plus committed SQLite databases with user rows. Settings now read from the environment and the databases are untracked, but the old values remain in git history: **rotate the AWS keys and the secret key**. There is no dataset; votes and accounts live in your own database, and there is no LICENSE file yet.
 
 ## Team
 
 Rijul Bhardwaj (backend, security) and Aditti Gupta (frontend, UX).
-
----
-
-<details><summary>Original project write-up</summary>
-
-VoteAbhi: QR Code-Powered E-Voting Web App
-
-**Introduction:**
-VoteAbhi presents a paradigm shift in voting systems with its innovative QR code-based web app. This platform empowers users to effortlessly create, participate, and cast votes through QR code scanning. By prioritizing user-friendliness, VoteAbhi makes voting accessible to individuals of all technical backgrounds. The only prerequisite is owning a device equipped with a QR code reader, ensuring simplicity and inclusivity.
-
-**Motivation:**
-VoteAbhi emerged as a response to the CodeINovact Hackathon challenge. Amid brainstorming for impactful ideas, a collaborator proposed the concept of crafting an e-voting system, leading to the birth of this transformative project.
-
-**Framework:**
-Built on the robust Django Web Framework and driven by Python's prowess, VoteAbhi boasts a sturdy backend architecture. Complementing this, the Bootstrap framework brings responsive design to the forefront, while JavaScript and CSS enhance interaction and visual aesthetics.
-
-**Objective:**
-Beyond skill enhancement, VoteAbhi's primary goal is to democratize participation. The app aims to bridge geographical barriers, catering to users residing abroad and those facing travel or mobility constraints. This endeavor signifies a stride towards fostering universal engagement.
-
-**In a Nutshell:**
-VoteAbhi stands as a testament to innovation and accessibility synergy. By harnessing QR codes, the app introduces an intuitive voting experience, fostering engagement and equality. Empowered by Django, elevated by Bootstrap, and animated by JavaScript, VoteAbhi signifies a practical solution with far-reaching implications.
-
-**Team Members:**
-Our dynamic team consists of Rijul Bhardwaj and Aditti Gupta. Rijul brings his expertise in backend development and security, while Aditti specializes in frontend design and user experience. Together, we synergize our skills to create innovative solutions that address real-world challenges.
-
-**Project Overview:**
-In response to the ever-evolving landscape of voting systems, we embarked on a transformative journey to develop an E-voting Web app. Leveraging the concept akin to QR code-based crypto wallet transactions, our application offers a secure and convenient way to cast votes electronically. This modernized approach to voting aims to streamline the voting process, enhance accessibility, and ensure the integrity of elections.
-
-**Key Features:**
-Our E-voting Web app facilitates the casting and counting of votes through electronic means. We offer both in-person and remote e-voting options. With the former, voters can conveniently cast their votes using secure QR codes generated on-site. For remote voting, also known as i-voting, citizens can electronically submit their votes to the election authorities from any location. Our emphasis on security measures, robust backend architecture, and user-friendly interface ensures a seamless experience for all voters.
-
-**Impact:**
-Our project seeks to revolutionize the democratic process by introducing a technologically advanced and accessible voting system. By eliminating geographical limitations and reducing the need for physical polling stations, we aim to increase voter turnout. Additionally, our focus on data security and encryption ensures the authenticity and confidentiality of each vote cast, bolstering voter trust in the system.
-
-**Challenges Overcome:**
-Developing the E-voting Web app posed several challenges. Ensuring end-to-end security and preventing unauthorized access were primary concerns. We meticulously designed authentication mechanisms and integrated encryption protocols to safeguard the voting process. Furthermore, creating a user-friendly interface that caters to both tech-savvy and non-technical voters required thoughtful design iterations.
-
-**Project Demo:**
-For a visual walkthrough of our E-voting Web app, you can access our project demo at [Demo Link](demo-url).
-
-**CodeINovact Hackathon:**
-We are proud to present our project, developed under the esteemed CodeINovact Hackathon. This platform provided us with the opportunity to channel our creativity, technical expertise, and teamwork towards a solution that could potentially reshape the future of elections.
-
-With the E-voting Web app, we envision a democratic process that is not only efficient and secure but also accessible to citizens regardless of their geographic location. As we continue to refine and expand our project, we remain committed to innovating in ways that contribute positively to society.
-
-**Summary:**
-Our project introduces an inventive e-voting authentication system that merges QR-codes and visual cryptography. Our central objective is to enhance user accessibility, particularly for those with limited technical proficiency. The only prerequisite is a device equipped with a QR-code reader, commonly a smartphone. This method revolves around visual cryptography, where QR-codes encode e-voting authentication codes, which are subsequently encrypted into shadow transparencies. Individually, these transparencies hold no information, but when combined, they unveil the secret password.
-
-Consider a global scenario, such as a national election in the United States. Traditionally, voters must authenticate themselves at designated polling stations to cast their votes. Following the close of polling sites, manual vote tabulation occurs, consuming significant time and resources. Responding to this, electronic voting systems, particularly those online, have gained traction. Authentication in this context hinges on QR-codes, eliminating the need for technical expertise. The use of a QR-code reader, often integrated into smartphones or tablets, facilitates login to the voting platform, resulting in an intuitive and user-friendly process.
-
-**Installation:**
-To begin installation git clone repo into preferred directory https://github.com/RijulBhardwaj/Mein-Fuhrer
-
-git clone 
-Install required packages for the webapp
-
-pip install -r requirements.txt
-Make migrations and Migrate
-python manage.py makemigrations 
-
-# Once the migration is done we migrate
-
-python manage.py migrate
-Running the server
-python manage.py runserver
-
-
-</details>

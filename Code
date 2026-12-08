@@ -1,6 +1,6 @@
 #Now we have all that let's begin... To install the requirement.txt file in your terminal type:
 
-pip install -r install requirements.txt
+pip install -r requirements.txt
 #This will install all modules and packages used in this project
 
 #Once the installation process is done you should have all packages for this project.
