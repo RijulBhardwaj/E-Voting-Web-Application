@@ -1,0 +1,21 @@
+# managed-by: geo-sync (regenerated from data/profile.json; delete this line to take ownership of the file)
+cff-version: 1.2.0
+message: "If you use or reference this project, please cite it as below."
+type: software
+title: "E Voting Web Application"
+authors:
+  - given-names: "Rijul"
+    family-names: "Bhardwaj"
+    website: "https://personal-website.rijul-ec21.workers.dev/"
+repository-code: "https://github.com/RijulBhardwaj/E-Voting-Web-Application"
+url: "https://github.com/RijulBhardwaj/E-Voting-Web-Application"
+abstract: "VoteAbhi: QR-code powered e-voting web app built with Django and Bootstrap (CodeINovact Hackathon prototype)."
+keywords:
+  - "bootstrap"
+  - "django"
+  - "e-voting"
+  - "hackathon"
+  - "python"
+  - "qr-code"
+  - "voting-system"
+  - "web-application"
